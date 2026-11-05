@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder mark (a simple "A"); replace with real artwork. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F2F2F2"
+        android:pathData="M54,28 L72,80 L63,80 L59.5,69 L48.5,69 L45,80 L36,80 Z M51,61 L57,61 L54,50 Z" />
+</vector>

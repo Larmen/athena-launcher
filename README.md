@@ -4,6 +4,15 @@ A minimalist Android home launcher inspired by OLauncher. Android 16 and 17 only
 
 Development is spec-driven: start with [CLAUDE.md](CLAUDE.md) and `specs/001-launcher-core/`.
 
+## Screenshots
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/home.png" width="200" alt="Home screen"><br>Home screen</td>
+<td align="center"><img src="docs/screenshots/all-apps.png" width="200" alt="All apps"><br>All apps</td>
+</tr>
+</table>
+
 ## Building
 
 Requirements: a JDK 17+ (Android Studio's bundled JDK works) and the Android 17 (API 37) SDK platform plus build-tools 37.0.0.

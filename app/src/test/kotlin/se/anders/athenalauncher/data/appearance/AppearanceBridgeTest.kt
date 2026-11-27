@@ -18,7 +18,7 @@ class AppearanceBridgeTest {
     @Test
     fun columnNamesAreTheContractWithOtherApps() {
         assertEquals(listOf("version", "themeMode", "typeface", "textScalePercent"), AppearanceBridge.COLUMNS.toList())
-        assertEquals("se.anders.athenalauncher.appearance", AppearanceBridge.AUTHORITY)
+        assertEquals("com.anderslarm.athenalauncher.appearance", AppearanceBridge.AUTHORITY)
     }
 
     @Test

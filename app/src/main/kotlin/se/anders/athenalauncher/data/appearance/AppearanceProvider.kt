@@ -13,7 +13,7 @@ import se.anders.athenalauncher.data.settings.Settings
 
 /** FR-070: the only thing the launcher shares with other Athena apps, and how. */
 object AppearanceBridge {
-    const val AUTHORITY = "se.anders.athenalauncher.appearance"
+    const val AUTHORITY = "com.anderslarm.athenalauncher.appearance"
     const val PATH = "appearance"
     /** A getter, not a field: Uri.parse needs Android, and the constants above must stay usable in plain JVM tests. */
     val URI: Uri get() = Uri.parse("content://$AUTHORITY/$PATH")

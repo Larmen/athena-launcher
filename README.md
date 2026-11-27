@@ -32,7 +32,7 @@ The debug APK is written to `app/build/outputs/apk/debug/`. Install it on the An
 ./gradlew assembleDebug assembleDebugAndroidTest # build both APKs
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w se.anders.athenalauncher.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w com.anderslarm.athenalauncher.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 Use `am instrument` rather than `connectedDebugAndroidTest`: Gradle uninstalls the app afterwards, which would wipe the emulator's home-app setting and your widgets. Reinstalling the app clears its home-app role, so set it again afterwards. The tests use their own widget provider and temporary storage, so they do not touch your widgets or settings.

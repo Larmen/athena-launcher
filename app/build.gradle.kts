@@ -9,7 +9,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "se.anders.athenalauncher"
+        applicationId = "com.anderslarm.athenalauncher"
         minSdk = 36
         targetSdk = 37
         versionCode = 1

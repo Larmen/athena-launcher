@@ -20,6 +20,6 @@ Rules:
 - Kotlin, Compose, single activity, DataStore for settings. No network permission.
 
 ## Conventions
-- App name: Athena Launcher. Package / application id: `se.anders.athenalauncher`. Licence: MIT.
+- App name: Athena Launcher. Package / application id: `com.anderslarm.athenalauncher`. Licence: MIT.
 - Search never auto-launches an app; apps open on tap only.
 - Don't copy code from OLauncher (GPL-3.0); use it only as a design reference.

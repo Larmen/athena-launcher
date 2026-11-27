@@ -16,7 +16,7 @@
 
     <!-- FR-070: lets apps signed with the same key read the launcher's theme, typeface and text size. -->
     <permission
-        android:name="se.anders.athenalauncher.permission.READ_APPEARANCE"
+        android:name="com.anderslarm.athenalauncher.permission.READ_APPEARANCE"
         android:protectionLevel="signature" />
 
     <!-- Package visibility: see every launchable app without the broad QUERY_ALL_PACKAGES permission (plan §3.2). -->
@@ -57,9 +57,9 @@
         <!-- FR-070: read-only appearance values for sibling Athena apps; guarded by the signature permission above. -->
         <provider
             android:name=".data.appearance.AppearanceProvider"
-            android:authorities="se.anders.athenalauncher.appearance"
+            android:authorities="com.anderslarm.athenalauncher.appearance"
             android:exported="true"
-            android:readPermission="se.anders.athenalauncher.permission.READ_APPEARANCE" />
+            android:readPermission="com.anderslarm.athenalauncher.permission.READ_APPEARANCE" />
         <!-- Ends a timed Do Not Disturb (FR-042). Only our own alarm sends to it. -->
         <receiver
             android:name=".data.dnd.DndTimerReceiver"

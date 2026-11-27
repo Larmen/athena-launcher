@@ -94,7 +94,7 @@ As a user I can hide apps from the drawer/search and see work-profile apps (if a
 - FR-062 Licences screen, opened from a "Open-source licences" entry in Settings (About): lists Athena Launcher (MIT), each bundled font with its copyright line and licence, and the Android/Kotlin libraries (Apache 2.0). Each entry expands to the full licence text, which ships in the app. Back returns to Settings. Any font or library added later must be listed here with its licence before it ships.
 
 **Appearance bridge (shared with other Athena apps)**
-- FR-070 The launcher publishes its appearance settings to sibling Athena apps (first user: Athena Podcasts) through a read-only content provider: authority `se.anders.athenalauncher.appearance`, one URI `content://se.anders.athenalauncher.appearance/appearance`, one row with `version` (1), `themeMode` (`System`/`Light`/`Dark`), `typeface` (the FR-027 names) and `textScalePercent` (FR-028). Nothing else is exposed: no apps, favourites, widgets, gestures or DND state. Access needs the custom permission `se.anders.athenalauncher.permission.READ_APPEARANCE` with `signature` protection, so only apps signed with the same key can read it (locally, the debug key shared by every project on this Mac). The provider is read-only: insert, update and delete are rejected. Observers are notified whenever one of the three values changes, so other apps can follow live. Values travel only between apps on the device (constitution §3), and nothing in the launcher depends on any other app being present.
+- FR-070 The launcher publishes its appearance settings to sibling Athena apps (first user: Athena Podcasts) through a read-only content provider: authority `com.anderslarm.athenalauncher.appearance`, one URI `content://com.anderslarm.athenalauncher.appearance/appearance`, one row with `version` (1), `themeMode` (`System`/`Light`/`Dark`), `typeface` (the FR-027 names) and `textScalePercent` (FR-028). Nothing else is exposed: no apps, favourites, widgets, gestures or DND state. Access needs the custom permission `com.anderslarm.athenalauncher.permission.READ_APPEARANCE` with `signature` protection, so only apps signed with the same key can read it (locally, the debug key shared by every project on this Mac). The provider is read-only: insert, update and delete are rejected. Observers are notified whenever one of the three values changes, so other apps can follow live. Values travel only between apps on the device (constitution §3), and nothing in the launcher depends on any other app being present.
 
 ## 5. Non-functional requirements
 - NFR-001 Platforms: minSdk 36, target/compile 37. All testing runs on the Android 17 (API 37) emulator only (decision 2026-11-04); Android 16 is supported by `minSdk` but not tested in this project's workflow.
@@ -117,7 +117,7 @@ Monochromatic/themed app icons (likely wanted after v1, to match the calm aesthe
 
 ## 9. Decisions (resolved 2026-11-04)
 - Name: **Athena Launcher**. A web search found no launcher of that name on Google Play (only unrelated icon packs and a device-info app); re-check the Play Store before any future publication. Fallback name: Hephaestus Launcher.
-- Application id: `se.anders.athenalauncher` (proposal; only matters for signing/publishing, easy to change before first release).
+- Application id: `com.anderslarm.athenalauncher` (the Play Store id; permanent once published).
 - Licence: MIT.
 - Distribution: sideload for testing; Play Store later, if it works out.
 - No double-tap lock; no web-search fallback; no auto-open from search.

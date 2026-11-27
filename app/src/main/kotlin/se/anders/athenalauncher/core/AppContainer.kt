@@ -6,7 +6,6 @@ import se.anders.athenalauncher.data.apps.IconCache
 import se.anders.athenalauncher.data.apps.LaunchCountRepository
 import se.anders.athenalauncher.data.dnd.DndController
 import se.anders.athenalauncher.data.dnd.DndRepository
-import se.anders.athenalauncher.data.dnd.DndTimer
 import se.anders.athenalauncher.data.settings.SettingsRepository
 import se.anders.athenalauncher.data.widgets.WidgetHostController
 import se.anders.athenalauncher.data.wallpaper.WallpaperController
@@ -23,7 +22,7 @@ class AppContainer(context: Context) {
     val appRepository: AppRepository = AppRepository(appContext, onPackagesChanged = iconCache::clear)
     val launchCounts: LaunchCountRepository = LaunchCountRepository(appContext)
     val settings: SettingsRepository = SettingsRepository(appContext)
-    val dnd: DndController = DndController(DndRepository(appContext), settings, DndTimer(appContext))
+    val dnd: DndController = DndController(DndRepository(appContext))
     val widgetHost: WidgetHostController = WidgetHostController(appContext)
     val widgets: WidgetRepository = WidgetRepository(appContext)
     val wallpaper: WallpaperController = WallpaperController(appContext)

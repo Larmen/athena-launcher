@@ -15,7 +15,6 @@ class SettingsBackupTest {
         favouriteSlots = listOf("a/b#0", null, "c/d#10", null, null, null, null, null),
         dndMode = DndMode.Silence,
         dndPlacement = DndPlacement.Bottom,
-        dndTimerEnd = 12345L, // not part of a backup
         hiddenApps = setOf("x/y#0", "z/w#0"),
         gestures = GestureActions.defaults + (Gesture.SwipeLeft to GestureAction.OpenApp("e/f#0")) +
             (Gesture.DoubleTap to GestureAction.OpenSearch),
@@ -33,9 +32,9 @@ class SettingsBackupTest {
     private fun valid(text: String) = (parse(text) as BackupParse.Valid).settings
     private fun invalid(text: String) = (parse(text) as BackupParse.Invalid).reason
 
-    @Test fun everythingRoundTripsExceptTheRunningTimer() {
+    @Test fun everythingRoundTrips() {
         val restored = valid(exportSettings(custom))
-        assertEquals(custom.copy(dndTimerEnd = 0L), restored)
+        assertEquals(custom, restored)
     }
 
     @Test fun defaultsRoundTrip() = assertEquals(Settings(), valid(exportSettings(Settings())))

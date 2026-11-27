@@ -2,7 +2,6 @@ package se.anders.athenalauncher.ui.home
 
 import android.content.Intent
 import android.provider.Settings
-import android.text.format.DateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -34,14 +32,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import se.anders.athenalauncher.R
 import se.anders.athenalauncher.data.settings.DndPlacement
 import se.anders.athenalauncher.domain.DndMode
 import se.anders.athenalauncher.domain.DndStatus
-import se.anders.athenalauncher.domain.DndTimerOption
 
 /** Everything the home screen needs to draw the DND control. */
 class DndUiState(
@@ -49,17 +43,13 @@ class DndUiState(
     /** The mode a tap turns on. */
     val selectedMode: DndMode,
     val placement: DndPlacement,
-    /** When a timed Do Not Disturb ends, epoch millis; 0 = no timer. */
-    val timerEnd: Long,
     /** Athena's turn-off left Do Not Disturb on because something else keeps it on. */
     val stillOnElsewhere: Boolean = false,
-    /** Timers end on time (exact-alarm access granted). */
-    val timersExact: Boolean = true,
 )
 
 class DndActions(
     val onToggle: () -> Unit,
-    val onStart: (DndMode, DndTimerOption) -> Unit,
+    val onStart: (DndMode) -> Unit,
     val onTurnOff: () -> Unit,
     val onDismissNotice: () -> Unit = {},
 )
@@ -73,19 +63,9 @@ fun dndModeLabel(mode: DndMode): String = stringResource(
     },
 )
 
-@Composable
-private fun timerLabel(option: DndTimerOption): String = stringResource(
-    when (option) {
-        DndTimerOption.Minutes30 -> R.string.dnd_timer_30_min
-        DndTimerOption.Hour1 -> R.string.dnd_timer_1_hour
-        DndTimerOption.TomorrowMorning -> R.string.dnd_timer_tomorrow
-        DndTimerOption.UntilOff -> R.string.dnd_timer_until_off
-    },
-)
-
 /**
  * FR-040: a small pill that is outlined when off, filled when on, and says what to do when access is missing.
- * Tap toggles (FR-041), long-press opens the mode/timer dialog (FR-042); without access both explain why (FR-044).
+ * Tap toggles (FR-041), long-press opens the mode dialog (FR-042); without access both explain why (FR-044).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -97,7 +77,7 @@ fun DndPill(state: DndUiState, actions: DndActions, modifier: Modifier = Modifie
     val label = when {
         !status.hasAccess -> stringResource(R.string.dnd_pill_needs_access)
         status.mode == null -> stringResource(R.string.dnd_pill_off)
-        else -> stringResource(R.string.dnd_pill_on, dndModeLabel(status.mode)) + timerSuffix(state.timerEnd)
+        else -> stringResource(R.string.dnd_pill_on, dndModeLabel(status.mode))
     }
     val on = status.isOn
     val background = MaterialTheme.colorScheme.background
@@ -128,20 +108,10 @@ fun DndPill(state: DndUiState, actions: DndActions, modifier: Modifier = Modifie
         DndOptionsDialog(
             state = state,
             onDismiss = { showOptionsDialog = false },
-            onStart = { mode, option -> showOptionsDialog = false; actions.onStart(mode, option) },
+            onStart = { mode -> showOptionsDialog = false; actions.onStart(mode) },
             onTurnOff = { showOptionsDialog = false; actions.onTurnOff() },
         )
     }
-}
-
-@Composable
-private fun timerSuffix(timerEnd: Long): String {
-    if (timerEnd <= 0) return ""
-    val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
-    val pattern = DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "Hm" else "hm")
-    val time = DateTimeFormatter.ofPattern(pattern, locale).format(Instant.ofEpochMilli(timerEnd).atZone(ZoneId.systemDefault()))
-    return stringResource(R.string.dnd_pill_until, time)
 }
 
 /** FR-044: says why access is needed and opens the system page where the user grants it. */
@@ -161,27 +131,6 @@ fun DndAccessDialog(onDismiss: () -> Unit) {
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dnd_not_now)) } },
     )
 }
-
-/** Explains that timers may end late and offers the system page that fixes it (just in time, optional). */
-@Composable
-private fun ExactAlarmHint() {
-    val context = LocalContext.current
-    Column(modifier = Modifier.padding(top = 8.dp)) {
-        Text(
-            stringResource(R.string.dnd_exact_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(onClick = { runCatching { context.startActivity(exactAlarmSettingsIntent(context.packageName)) } }) {
-            Text(stringResource(R.string.dnd_exact_allow))
-        }
-    }
-}
-
-/** The system page where the user allows Athena to schedule exact alarms. */
-fun exactAlarmSettingsIntent(packageName: String): Intent =
-    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:$packageName"))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
 /** Shown when Athena cannot end a Do Not Disturb that another mode keeps on. */
 @Composable
@@ -204,16 +153,15 @@ fun DndElsewhereDialog(onDismiss: () -> Unit) {
 
 private const val DND_SETTINGS_ACTION = "android.settings.ZEN_MODE_SETTINGS"
 
-/** FR-042: pick the mode and how long it should last. */
+/** FR-042: pick the mode, then turn it on (or switch it off). */
 @Composable
 private fun DndOptionsDialog(
     state: DndUiState,
     onDismiss: () -> Unit,
-    onStart: (DndMode, DndTimerOption) -> Unit,
+    onStart: (DndMode) -> Unit,
     onTurnOff: () -> Unit,
 ) {
     var mode by remember { mutableStateOf(state.status.mode ?: state.selectedMode) }
-    var option by remember { mutableStateOf(DndTimerOption.UntilOff) }
     val isOn = state.status.isOn
 
     AlertDialog(
@@ -225,19 +173,10 @@ private fun DndOptionsDialog(
                 DndMode.entries.forEach { entry ->
                     ChoiceRow(dndModeLabel(entry), selected = mode == entry) { mode = entry }
                 }
-                Text(
-                    stringResource(R.string.dnd_dialog_timer),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-                DndTimerOption.entries.forEach { entry ->
-                    ChoiceRow(timerLabel(entry), selected = option == entry) { option = entry }
-                }
-                if (option != DndTimerOption.UntilOff && !state.timersExact) ExactAlarmHint()
             }
         },
         confirmButton = {
-            TextButton(onClick = { onStart(mode, option) }) {
+            TextButton(onClick = { onStart(mode) }) {
                 Text(stringResource(if (isOn) R.string.dnd_dialog_apply else R.string.dnd_dialog_start))
             }
         },

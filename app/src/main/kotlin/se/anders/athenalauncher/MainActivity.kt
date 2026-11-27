@@ -199,7 +199,6 @@ class MainActivity : ComponentActivity() {
                             val widgetHeights by viewModel.widgetHeights.collectAsStateWithLifecycle()
                             val dndStatus by viewModel.dndStatus.collectAsStateWithLifecycle()
                             val stillOnElsewhere by viewModel.dndStillOnElsewhere.collectAsStateWithLifecycle()
-                            val timersExact by viewModel.dndTimersExact.collectAsStateWithLifecycle()
                             HomeScreen(
                                 alignment = settings.homeAlignment,
                                 favourites = favourites,
@@ -211,7 +210,7 @@ class MainActivity : ComponentActivity() {
                                 onOpenSearch = viewModel::showSearch,
                                 onOpenDrawer = viewModel::showDrawer,
                                 onOpenSettings = viewModel::showSettings,
-                                dnd = DndUiState(dndStatus, settings.dndMode, settings.dndPlacement, settings.dndTimerEnd, stillOnElsewhere, timersExact),
+                                dnd = DndUiState(dndStatus, settings.dndMode, settings.dndPlacement, stillOnElsewhere),
                                 dndActions = dndActions,
                                 widgetSlots = widgetSlots,
                                 widgetHeights = widgetHeights,
@@ -274,7 +273,6 @@ class MainActivity : ComponentActivity() {
                             val settings by viewModel.settings.collectAsStateWithLifecycle()
                             val hidden by viewModel.hiddenApps.collectAsStateWithLifecycle()
                             val dndStatus by viewModel.dndStatus.collectAsStateWithLifecycle()
-                            val timersExact by viewModel.dndTimersExact.collectAsStateWithLifecycle()
                             val allApps by viewModel.allApps.collectAsStateWithLifecycle()
                             val backupMessage by viewModel.backupMessage.collectAsStateWithLifecycle()
                             val wallpaperResult by viewModel.wallpaperResult.collectAsStateWithLifecycle()
@@ -283,7 +281,6 @@ class MainActivity : ComponentActivity() {
                                 state = SettingsState(
                                     settings = settings,
                                     dndStatus = dndStatus,
-                                    dndTimersExact = timersExact,
                                     hiddenApps = hidden,
                                     widgets = widgets,
                                     canAddWidget = widgetSlots.any { it == null },
@@ -311,7 +308,6 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refreshHomeRole()
-        viewModel.reconcileDnd()
     }
 
     override fun onNewIntent(intent: Intent) {

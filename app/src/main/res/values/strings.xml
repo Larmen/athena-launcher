@@ -69,13 +69,8 @@
     <string name="dnd_mode_priority">Priority only</string>
     <string name="dnd_mode_alarms">Alarms only</string>
     <string name="dnd_mode_silence">Total silence</string>
-    <string name="dnd_timer_30_min">30 minutes</string>
-    <string name="dnd_timer_1_hour">1 hour</string>
-    <string name="dnd_timer_tomorrow">Until tomorrow morning</string>
-    <string name="dnd_timer_until_off">Until I turn it off</string>
     <string name="dnd_pill_off">Do not disturb</string>
     <string name="dnd_pill_on">DND · %1$s</string>
-    <string name="dnd_pill_until"> · until %1$s</string>
     <string name="dnd_pill_needs_access">DND · set up</string>
     <string name="dnd_access_title">Do Not Disturb access</string>
     <string name="dnd_access_body">Android only lets an app switch Do Not Disturb on and off once you allow it. In the next screen, choose Athena Launcher and turn on access.</string>
@@ -84,7 +79,6 @@
     <string name="dnd_dialog_title">Do Not Disturb</string>
     <string name="dnd_dialog_title_on">Do Not Disturb is on</string>
     <string name="dnd_dialog_mode">Mode</string>
-    <string name="dnd_dialog_timer">For how long</string>
     <string name="dnd_dialog_start">Start</string>
     <string name="dnd_dialog_apply">Apply</string>
     <string name="dnd_dialog_turn_off">Turn off</string>
@@ -101,10 +95,6 @@
     <string name="dnd_elsewhere_body">Another Do Not Disturb mode, such as one switched on in quick settings or a schedule, is keeping it on. Athena can only turn off the Do Not Disturb that it started.</string>
     <string name="dnd_elsewhere_open_settings">Open settings</string>
     <string name="dnd_elsewhere_ok">OK</string>
-    <string name="dnd_exact_hint">Without exact alarms Android may end a timer late, by up to about three quarters of its length.</string>
-    <string name="dnd_exact_allow">Allow exact timing</string>
-    <string name="settings_dnd_timer_exact">Timers end on time</string>
-    <string name="settings_dnd_timer_approx">Timers may end late</string>
     <string name="settings_section_home">Home</string>
     <string name="settings_show_buttons">Show Search and All apps buttons</string>
     <string name="settings_section_gestures">Gestures</string>

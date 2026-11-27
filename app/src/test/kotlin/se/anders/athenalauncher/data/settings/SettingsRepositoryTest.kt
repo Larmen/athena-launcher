@@ -75,8 +75,7 @@ class SettingsRepositoryTest {
         assertEquals(MAX_WIDGET_CAP_PERCENT, current().widgetHeightCapPercent)
     }
 
-    @Test fun replaceAllWritesEverythingButKeepsTheRunningDndTimer() = runBlocking {
-        repo.setDndTimerEnd(999L)
+    @Test fun replaceAllWritesEverything() = runBlocking {
         val imported = Settings(
             homeAlignment = HomeAlignment.Center,
             favouriteCount = 2,
@@ -95,7 +94,7 @@ class SettingsRepositoryTest {
             widgetHeightCapPercent = 60,
         )
         repo.replaceAll(imported)
-        assertEquals(imported.copy(dndTimerEnd = 999L), current())
+        assertEquals(imported, current())
     }
 
     @Test fun anExportedBackupImportsBackToTheSameSettings() = runBlocking {

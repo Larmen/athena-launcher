@@ -1,6 +1,5 @@
 package se.anders.athenalauncher.data.dnd
 
-import android.app.AlarmManager
 import android.app.NotificationManager
 import android.os.ParcelFileDescriptor
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -146,35 +145,5 @@ class DndRepositoryTest {
         } finally {
             scope.cancel()
         }
-    }
-
-    @Test fun theTimerAlarmIsRegisteredWithTheSystemAndCancelled() {
-        val alarms = context.getSystemService(AlarmManager::class.java)
-        val timer = DndTimer(context)
-        fun alarmListing(): String {
-            val out = StringBuilder()
-            instrumentation.uiAutomation.executeShellCommand("dumpsys alarm").use { pfd ->
-                out.append(ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().readText())
-            }
-            return out.toString()
-        }
-        // dumpsys also keeps a "Removal history" of cancelled alarms; only the pending ones count.
-        fun pendingLines() = alarmListing().substringBefore("Removal history:").lines()
-            .filter { it.contains(pkg) && it.contains("DndTimerReceiver") }
-        fun ours() = pendingLines().size
-
-        timer.cancel()
-        assertTrue("no stale alarm before the test", waitUntil { ours() == 0 })
-        val before = ours()
-        timer.schedule(System.currentTimeMillis() + 60 * 60_000L)
-        assertTrue("alarm should be registered", waitUntil { ours() == before + 1 })
-        timer.cancel()
-        val removed = waitUntil(5000) { ours() <= before }
-        assertTrue(
-            "alarm should be removed (before=$before, now=${ours()}): " +
-                pendingLines().joinToString(" | ") { it.trim().take(200) },
-            removed,
-        )
-        assertTrue(alarms != null)
     }
 }

@@ -71,13 +71,11 @@ import se.anders.athenalauncher.ui.LauncherViewModel.BackupMessage
 import se.anders.athenalauncher.ui.WidgetEntry
 import se.anders.athenalauncher.ui.components.AppIcon
 import se.anders.athenalauncher.ui.home.dndModeLabel
-import se.anders.athenalauncher.ui.home.exactAlarmSettingsIntent
 
 /** Everything the Settings screen shows. */
 class SettingsState(
     val settings: Settings,
     val dndStatus: DndStatus,
-    val dndTimersExact: Boolean,
     val hiddenApps: List<AppInfo>,
     val widgets: List<WidgetEntry>,
     val canAddWidget: Boolean,
@@ -318,11 +316,6 @@ fun SettingsScreen(state: SettingsState, callbacks: SettingsCallbacks, iconCache
                 text = stringResource(if (state.dndStatus.hasAccess) R.string.settings_dnd_access_granted else R.string.settings_dnd_access_needed),
                 actionLabel = if (state.dndStatus.hasAccess) null else stringResource(R.string.settings_dnd_grant),
                 onAction = { context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) },
-            )
-            StatusRow(
-                text = stringResource(if (state.dndTimersExact) R.string.settings_dnd_timer_exact else R.string.settings_dnd_timer_approx),
-                actionLabel = if (state.dndTimersExact) null else stringResource(R.string.dnd_exact_allow),
-                onAction = { runCatching { context.startActivity(exactAlarmSettingsIntent(context.packageName)) } },
             )
 
             Section(R.string.settings_widgets)

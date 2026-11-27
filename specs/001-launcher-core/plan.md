@@ -70,9 +70,9 @@ se.anders.athenalauncher
 
 ### 3.4 Do Not Disturb (FR-040..044)
 - `DndSystem` / `DndRepository`: `NotificationManager.isNotificationPolicyAccessGranted` gate (else `ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS`); `setInterruptionFilter(PRIORITY | ALARMS | NONE)` ↔ `ALL`; the live status comes from `ACTION_INTERRUPTION_FILTER_CHANGED` and `..._ACCESS_GRANTED_CHANGED` broadcasts, no polling.
-- `DndController` ties the system state, the stored timer end (settings) and the alarm together; `reconcile()` runs at start-up, on resume and when the alarm fires, and is safe to repeat. Pure rules (mode mapping, timer end times, what to do with a stored timer) live in `domain/Dnd.kt` and are unit-tested.
+- `DndController` turns the mode on and off through `DndSystem` and reports `DndOutcome`. Pure rules (mode mapping) live in `domain/Dnd.kt` and are unit-tested.
 - **Modes (Android 15+) change what "off" means.** An app's `setInterruptionFilter` creates an implicit mode named after the app. DND is on while any mode is on, so Athena can only end its own. `turnOff()` therefore re-reads the effective state and returns `StillOnElsewhere` when something else keeps it on, and the UI explains that.
-- **Timers (spike T5.3, decided):** the Modes API (`AutomaticZenRule`) has no duration or end time; its state is set by the owning app through `setAutomaticZenRuleState`, so the app would still need its own scheduler, and it would add a second mode next to the system's DND. So: `AlarmManager`. `setExactAndAllowWhileIdle` when the user has granted the optional `SCHEDULE_EXACT_ALARM` access, otherwise `setAndAllowWhileIdle`. Measured on the emulator: without exact access a 2-minute timer ended ~90 s late (the alarm's window is ~75 % of its length: +22 min for a 30-minute timer); with it a 60-second timer ended within 10 s; short (8 s) timers are prompt either way. Alarms do not survive a reboot, so a running timer is re-armed on start-up.
+- **Timers (removed 2026-11-18):** the Modes API has no duration, so timers needed `AlarmManager` and the restricted `SCHEDULE_EXACT_ALARM` access (spike T5.3 measured inexact alarms ending a 2-minute timer ~90 s late). To publish on Google Play without that permission, the launcher has no timers; Do Not Disturb stays on until turned off.
 - Placement: `DndPill` under the clock/date, or between Search and All apps. Beside a full-size time it made the time wrap.
 
 ### 3.5 Gestures (FR-050/051)
@@ -81,7 +81,7 @@ se.anders.athenalauncher
 - Lock screen: out of scope (no AccessibilityService).
 
 ### 3.6 Settings & state (FR-060/061, §6 of spec)
-- A `Settings` data class stored in DataStore Preferences; `SettingsRepository` exposes `Flow<Settings>`, typed setters and `replaceAll` (used by import; leaves the DND timer alone). Preferences, not Proto: a flat set of keys needs no schema compiler.
+- A `Settings` data class stored in DataStore Preferences; `SettingsRepository` exposes `Flow<Settings>`, typed setters and `replaceAll` (used by import). Preferences, not Proto: a flat set of keys needs no schema compiler.
 - Export/import: Storage Access Framework (`CreateDocument`/`OpenDocument`), JSON via kotlinx-serialization (dependency justified: stable, small).
 
 ### 3.8 Appearance bridge (FR-070)
@@ -110,5 +110,5 @@ androidx.core, activity-compose, lifecycle-viewmodel-compose, compose BOM + mate
 |---|---|---|
 | Widget hosting in Compose quirks | High | Spike early (T3.1) before building polish |
 | App visibility rules (verified on 17 only) | Med | Verify in T2.1; fall back to documented launcher exemption |
-| Inexact alarms end DND timers late | Med | Optional exact-alarm access, UI hint, measured (§3.4) |
+| Inexact alarms end DND timers late | – | Timers were removed (2026-11-18), so there is no alarm |
 | Untested behaviour on Android 16 (minSdk 36) | Med | Accepted: all testing is on the Android 17 emulator only; revisit before any public release |

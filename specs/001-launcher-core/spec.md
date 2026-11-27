@@ -80,7 +80,7 @@ As a user I can hide apps from the drawer/search and see work-profile apps (if a
 **Do Not Disturb**
 - FR-040 A Do Not Disturb pill is visible on the home screen without scrolling or opening a menu. By default it sits directly under the clock and date (it does not fit beside a full-size time on a phone-width screen); it can instead sit between Search and All apps (setting). Outlined when off, filled when on, and it names the mode and any timer end ("DND · Alarms only · until 11:40 AM").
 - FR-041 Tap turns Do Not Disturb on in the selected mode (Priority only [default], Alarms only, Total silence) until turned off, or turns it off. The mode chosen in the long-press dialog becomes the selected mode.
-- FR-042 Long-press opens a dialog: choose the mode and a timer (30 minutes / 1 hour / until tomorrow morning [07:00 local time] / until I turn it off). Timers end on time only with the optional "Alarms & reminders" access (`SCHEDULE_EXACT_ALARM`); without it Android may end them late, by up to about three quarters of their length (measured: a 2-minute timer ended ~90 s late). The dialog says so and links to the system page when a timer is chosen without that access, and Settings shows the state.
+- FR-042 Long-press opens a dialog to choose the mode (Priority only / Alarms only / Total silence) and turn it on, or turn it off when it is on. There are no timers: Do Not Disturb stays on until it is turned off (decided 2026-11-18, so the app needs no exact-alarm permission and no Play Store declaration for it).
 - FR-043 The pill shows the effective system state, including Do Not Disturb turned on elsewhere (quick settings, a schedule). Changes arrive by system broadcast, typically within a second (measured). Android gives each app its own Do Not Disturb mode ("Do Not Disturb (Athena Launcher)"), so Athena can only turn off what it started: if another mode keeps it on, the pill explains that instead of silently doing nothing.
 - FR-044 Without Notification Policy access the pill reads "DND · set up"; tapping explains why and opens the system page where access is granted. No crash, and nothing else in the launcher depends on it.
 
@@ -89,7 +89,7 @@ As a user I can hide apps from the drawer/search and see work-profile apps (if a
 - FR-051 Double-tap to lock the screen is explicitly out of scope (no AccessibilityService or device-admin).
 
 **Settings**
-- FR-060 Settings screen with sections Home (alignment, favourites count, clock size, show home buttons), Gestures, Search (open keyboard automatically), Appearance (theme: follow system / light / dark; default follow system, FR-014), Do Not Disturb (mode, placement, exact timing), Widgets (height cap 30–60 % of the screen, default 40 %, plus per-widget replace/remove/height) and Hidden apps.
+- FR-060 Settings screen with sections Home (alignment, favourites count, clock size, show home buttons), Gestures, Search (open keyboard automatically), Appearance (theme: follow system / light / dark; default follow system, FR-014), Do Not Disturb (mode, placement), Widgets (height cap 30–60 % of the screen, default 40 %, plus per-widget replace/remove/height) and Hidden apps.
 - FR-061 Export/import settings to a local JSON file (user-picked via system file picker). The file carries `app` = "athena-launcher" and a `version`; files from another app or a newer version are rejected with a message. Unknown keys are ignored and bad values fall back to defaults or are clamped. Widgets, launch counts and a running DND timer are not exported. Import asks for confirmation before replacing settings and applies at once.
 - FR-062 Licences screen, opened from a "Open-source licences" entry in Settings (About): lists Athena Launcher (MIT), each bundled font with its copyright line and licence, and the Android/Kotlin libraries (Apache 2.0). Each entry expands to the full licence text, which ships in the app. Back returns to Settings. Any font or library added later must be listed here with its licence before it ships.
 
@@ -122,7 +122,7 @@ Monochromatic/themed app icons (likely wanted after v1, to match the calm aesthe
 - Distribution: sideload for testing; Play Store later, if it works out.
 - No double-tap lock; no web-search fallback; no auto-open from search.
 - DND default mode: Priority only.
-- Do Not Disturb timers: keep the optional exact-alarm access (`SCHEDULE_EXACT_ALARM`) so timers end on time (decided 2026-11-04). Revisit before any Play Store release: Google Play restricts this permission and asks for a declaration, and timers still work approximately without it.
+- Do Not Disturb timers: removed on 2026-11-18 (they needed `SCHEDULE_EXACT_ALARM`, which Google Play restricts). Earlier 30-minute / 1-hour / until-morning options can come back later if Android adds a duration API for Do Not Disturb.
 - Icons: the apps' own icons everywhere for now (home favourites, search, drawer); monochromatic icons are a likely follow-up.
 
 ## 10. Open questions

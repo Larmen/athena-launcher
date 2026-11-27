@@ -23,7 +23,6 @@ import se.anders.athenalauncher.data.widgets.MAX_WIDGET_SLOTS
 import se.anders.athenalauncher.domain.DndMode
 import se.anders.athenalauncher.domain.DndOutcome
 import se.anders.athenalauncher.domain.DndStatus
-import se.anders.athenalauncher.domain.DndTimerOption
 import se.anders.athenalauncher.domain.Gesture
 import se.anders.athenalauncher.domain.GestureAction
 import se.anders.athenalauncher.data.settings.BackupParse
@@ -112,11 +111,6 @@ class LauncherViewModel(
     /** True after a turn-off that left Do Not Disturb on because another mode keeps it on. */
     val dndStillOnElsewhere: StateFlow<Boolean> = _dndStillOn.asStateFlow()
 
-    private val _dndExact = MutableStateFlow(container.dnd.timersAreExact)
-
-    /** Whether timed Do Not Disturb will end on time; re-read when the home screen comes back. */
-    val dndTimersExact: StateFlow<Boolean> = _dndExact.asStateFlow()
-
     fun dismissDndNotice() {
         _dndStillOn.value = false
     }
@@ -127,21 +121,15 @@ class LauncherViewModel(
         }
     }
 
-    fun startDnd(mode: DndMode, option: DndTimerOption) {
+    fun startDnd(mode: DndMode) {
         viewModelScope.launch {
             container.settings.setDndMode(mode)
-            container.dnd.start(mode, option)
+            container.dnd.start(mode)
         }
     }
 
     fun turnOffDnd() {
         viewModelScope.launch { _dndStillOn.value = container.dnd.turnOff() == DndOutcome.StillOnElsewhere }
-    }
-
-    /** Applies or clears a stored timer; called at start-up and whenever the home screen comes back. */
-    fun reconcileDnd() {
-        _dndExact.value = container.dnd.timersAreExact
-        viewModelScope.launch { container.dnd.reconcile() }
     }
 
     fun setDndMode(mode: DndMode) {
@@ -192,7 +180,6 @@ class LauncherViewModel(
     private var pickerTargetSlot: Int? = null
 
     init {
-        reconcileDnd()
         // FR-033: drop slots whose provider was uninstalled.
         viewModelScope.launch {
             container.widgets.dropStale(

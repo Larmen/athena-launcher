@@ -63,8 +63,6 @@ data class Settings(
     /** The mode a tap on the DND control turns on (FR-041). */
     val dndMode: DndMode = DndMode.Priority,
     val dndPlacement: DndPlacement = DndPlacement.Top,
-    /** When a timed Do Not Disturb ends, epoch millis; 0 = no timer (FR-042). */
-    val dndTimerEnd: Long = 0L,
     /** App keys hidden from search and the drawer (FR-012, US6). */
     val hiddenApps: Set<String> = emptySet(),
     /** Action per gesture (FR-050). Always has an entry for every gesture. */
@@ -104,7 +102,6 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             dndMode = prefs[DND_MODE]?.let { name -> DndMode.entries.firstOrNull { it.name == name } } ?: DndMode.Priority,
             dndPlacement = prefs[DND_PLACEMENT]?.let { name -> DndPlacement.entries.firstOrNull { it.name == name } }
                 ?: DndPlacement.Top,
-            dndTimerEnd = prefs[DND_TIMER_END] ?: 0L,
             hiddenApps = prefs[HIDDEN] ?: emptySet(),
             gestures = Gesture.entries.associateWith { gesture ->
                 GestureActions.decode(prefs[gestureKey(gesture)]) ?: GestureActions.defaults.getValue(gesture)
@@ -147,10 +144,6 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         store.edit { it[DND_PLACEMENT] = placement.name }
     }
 
-    suspend fun setDndTimerEnd(endMillis: Long) {
-        store.edit { it[DND_TIMER_END] = endMillis }
-    }
-
     suspend fun setGesture(gesture: Gesture, action: GestureAction) {
         store.edit { it[gestureKey(gesture)] = GestureActions.encode(action) }
     }
@@ -188,8 +181,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     }
 
     /**
-     * Replaces everything the user can configure with [new] in one write (settings import, FR-061). A running
-     * Do Not Disturb timer is not a setting and is left alone.
+     * Replaces everything the user can configure with [new] in one write (settings import, FR-061).
      */
     suspend fun replaceAll(new: Settings) {
         store.edit { prefs ->
@@ -225,7 +217,6 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val HIDDEN = stringSetPreferencesKey("hidden_apps")
         val DND_MODE = stringPreferencesKey("dnd_mode")
         val DND_PLACEMENT = stringPreferencesKey("dnd_placement")
-        val DND_TIMER_END = longPreferencesKey("dnd_timer_end")
         val SHOW_BUTTONS = booleanPreferencesKey("show_home_buttons")
         val AUTO_KEYBOARD = booleanPreferencesKey("auto_open_keyboard")
         val THEME = stringPreferencesKey("theme_mode")
